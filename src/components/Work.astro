@@ -25,16 +25,7 @@ const sizes = '(max-width: 760px) 100vw, 58vw';
         <div class="shots">
           {item.links.map((link) => (
             <a class="shot" href={link.href}>
-              <span class="lens" data-lens>
-                <Image src={shot(link.shot)} alt="" widths={[480, 820, 1240, 1440]} sizes={sizes} />
-                <Image
-                  class="lens-heat"
-                  src={shot(link.shot)}
-                  alt=""
-                  widths={[480, 820, 1240, 1440]}
-                  sizes={sizes}
-                />
-              </span>
+              <Image src={shot(link.shot)} alt="" widths={[480, 820, 1240, 1440]} sizes={sizes} />
               <span class="visit">{link.label}</span>
             </a>
           ))}
@@ -69,11 +60,6 @@ const sizes = '(max-width: 760px) 100vw, 58vw';
   </div>
 </section>
 
-<script>
-  import { startLenses } from '../scripts/lens';
-  startLenses();
-</script>
-
 <style>
   .project + .project,
   .described {
@@ -90,9 +76,12 @@ const sizes = '(max-width: 760px) 100vw, 58vw';
     text-decoration: none;
   }
 
-  .lens {
+  .shot img {
+    width: 100%;
+    height: auto;
     aspect-ratio: 16 / 10;
     background: var(--dusk);
+    object-fit: cover;
   }
 
   .visit {

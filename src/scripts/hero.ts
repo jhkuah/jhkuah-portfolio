@@ -7,6 +7,8 @@ import { createHeatRenderer } from './heat-renderer';
 const RESOLUTION = 112;
 const STEP_MS = 1000 / 60;
 const SWEEP_SECONDS = 1.5;
+/** Cells between burners. */
+const BURNER_GAP = 7;
 /** Below this change per step the picture looks still, so the loop can stop. */
 const SETTLED = 0.0006;
 /** Unprompted motion must end within five seconds of loading, sweep included (WCAG 2.2.2). */
@@ -73,11 +75,7 @@ export function startHero(): void {
     });
 
     const middle = lines.reduce((total, line) => total + line.centre, 0) / lines.length / box.height;
-    burners = [
-      { u: 0.13, v: middle + 0.06, radius: 9.1, amount: 0.05 },
-      { u: 0.5, v: middle + 0.12, radius: 13.3, amount: 0.036 },
-      { u: 0.87, v: middle + 0.02, radius: 7.7, amount: 0.06 },
-    ];
+    burners = burnerRow(field.cols, middle);
     field.sources = burners;
 
     const nameBox = name!.getBoundingClientRect();
@@ -220,6 +218,24 @@ export function startHero(): void {
       hero.removeEventListener('pointerdown', onMove);
       hero.removeEventListener('pointerleave', onLeave);
       hero.removeEventListener('pointercancel', onLeave);
+    };
+  });
+}
+
+/**
+ * One row of burners under the whole name. They are close enough to glow as a single band, so the
+ * letters rest at nearly the same width and only stretch when the visitor adds heat.
+ */
+function burnerRow(cols: number, middle: number): HeatSource[] {
+  const gaps = Math.max(2, Math.round(cols / BURNER_GAP));
+  return Array.from({ length: gaps + 1 }, (_, i) => {
+    const u = i / gaps;
+    // Slow waves in height and strength keep the band from looking like a straight bar.
+    return {
+      u,
+      v: middle + 0.08 + 0.03 * Math.sin(u * 5),
+      radius: 20,
+      amount: 0.004 * (1 + 0.25 * Math.sin(u * 8 + 2)),
     };
   });
 }

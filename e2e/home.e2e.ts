@@ -107,6 +107,33 @@ test.describe('hero heat', () => {
     expect(difference(await heatPicture(page), fresh)).toBeLessThan(4);
   });
 
+  for (const [device, viewport] of Object.entries({
+    desktop: { width: 1440, height: 900 },
+    phone: { width: 390, height: 844 },
+  })) {
+    test(`letters rest at nearly the same width and stretch under the pointer on a ${device}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await openSettled(page);
+      const words = page.locator('[data-name] [data-word]');
+      const widths = () =>
+        words.evaluateAll((all) =>
+          all.map((word) =>
+            [...word.querySelectorAll<HTMLElement>('.letter')].map((letter) => Number(letter.dataset.width)),
+          ),
+        );
+
+      const rest = await widths();
+      for (const word of rest) expect(Math.max(...word) - Math.min(...word)).toBeLessThan(15);
+
+      const box = (await words.nth(1).locator('.letter').first().boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForTimeout(500);
+      await heatToStop(page);
+      const [, [heated]] = await widths();
+      expect(heated).toBeGreaterThan(rest[1][0] + 20);
+    });
+  }
+
   test('stops drawing under a resting mouse, then wakes when it moves or leaves', async ({ page }) => {
     await openSettled(page);
     const draws = () => page.evaluate(() => window.heatDraws);
@@ -124,28 +151,6 @@ test.describe('hero heat', () => {
     await page.mouse.move(640, 10);
     await expect.poll(draws).toBeGreaterThan(before + 5);
   });
-});
-
-test('the heat lens closes even when the mouse only passes over the screenshot', async ({ page }) => {
-  await page.goto('/');
-  const lens = page.locator('#work [data-lens]').first();
-  const heat = lens.locator('.lens-heat');
-
-  await lens.hover();
-  await expect(heat).toBeVisible();
-  const box = (await lens.boundingBox())!;
-  const outside = { x: box.x + box.width + 40, y: box.y + box.height / 2 };
-  await page.mouse.move(outside.x, outside.y);
-  await expect(heat).toBeHidden();
-
-  for (const stay of [20, 60, 100]) {
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.waitForTimeout(stay);
-    await page.mouse.move(outside.x, outside.y);
-    // Longer than both animations, so whatever shows now is what the visitor is left with.
-    await page.waitForTimeout(1000);
-    await expect(heat, `after a ${stay}ms visit`).toBeHidden({ timeout: 1 });
-  }
 });
 
 test('skills can be picked and followed by keyboard', async ({ page }) => {
