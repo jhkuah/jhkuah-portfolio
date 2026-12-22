@@ -1,0 +1,106 @@
+---
+import { person } from '../data/resume';
+import Portrait from './Portrait.astro';
+
+/** Temperature bands that climb from the cold page to the white-hot end of the scale. */
+const bands = [
+  { color: 'var(--plum)', path: 'M0 96C240 20 420 150 720 92S1220 30 1440 84V600H0z' },
+  { color: 'var(--ember)', path: 'M0 176C300 236 460 96 760 168S1230 226 1440 150V600H0z' },
+  { color: 'var(--flame)', path: 'M0 262C220 196 520 300 800 246S1250 196 1440 268V600H0z' },
+  { color: 'var(--glow)', path: 'M0 336C280 392 500 290 740 338S1190 396 1440 326V600H0z' },
+  { color: 'var(--white-hot)', path: 'M0 412C260 360 520 448 780 404S1220 366 1440 420V600H0z' },
+];
+---
+
+<svg class="bands" viewBox="0 0 1440 440" preserveAspectRatio="none" aria-hidden="true" data-bands>
+  {bands.map((band) => <path d={band.path} fill={band.color} />)}
+</svg>
+
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="inner">
+    <div>
+      <h2 id="contact-title">Cold emails welcome</h2>
+      <p class="where">I'm based in {person.location}.</p>
+      <p class="email">
+        <a href={`mailto:${person.email}`}>{person.email}</a>
+      </p>
+      <div class="links">
+        <button type="button" class="button" data-copy={person.email} hidden>Copy email</button>
+        <a class="button" href={person.linkedin}>LinkedIn</a>
+        <a class="button" href={person.github}>GitHub</a>
+        <a class="button" href="/resume">Resume</a>
+      </div>
+      <p class="sr-only" role="status" data-copy-status></p>
+    </div>
+    <Portrait />
+  </div>
+  <footer>Built with Astro and GSAP.</footer>
+</section>
+
+<script>
+  import { startContact } from '../scripts/contact';
+  startContact();
+</script>
+
+<style>
+  /* Above the pipes from the section before, so they run down into the heat. */
+  .bands {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: clamp(220px, 34vw, 480px);
+    margin-bottom: -1px;
+    overflow: hidden;
+  }
+
+  .contact {
+    --text: var(--cold);
+    --background: var(--white-hot);
+    --focus: var(--plum);
+
+    background: var(--white-hot);
+    color: var(--cold);
+  }
+
+  .inner {
+    display: grid;
+    gap: 56px;
+    padding: 24px var(--edge) 72px;
+  }
+
+  h2 {
+    font-size: clamp(3rem, 8.4vw, 7rem);
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 0.92;
+  }
+
+  .where {
+    margin-top: 28px;
+    font-size: 1.15rem;
+  }
+
+  .email {
+    margin-block: 4px 28px;
+    font-size: clamp(1.25rem, 3vw, 2.2rem);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  footer {
+    padding: 0 var(--edge) 40px;
+  }
+
+  @media (min-width: 900px) {
+    .inner {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      align-items: end;
+    }
+  }
+</style>

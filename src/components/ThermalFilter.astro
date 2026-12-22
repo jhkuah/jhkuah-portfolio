@@ -1,0 +1,15 @@
+---
+import { filterTable } from '../lib/palette';
+---
+
+{/* Turns any image into greys, then maps those greys onto the thermal palette. */}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="thermal" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"></feColorMatrix>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues={filterTable(0)}></feFuncR>
+      <feFuncG type="table" tableValues={filterTable(1)}></feFuncG>
+      <feFuncB type="table" tableValues={filterTable(2)}></feFuncB>
+    </feComponentTransfer>
+  </filter>
+</svg>

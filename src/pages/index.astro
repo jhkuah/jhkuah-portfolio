@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import Experience from '../components/Experience.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Scale from '../components/Scale.astro';
+import Skills from '../components/Skills.astro';
+import ThermalFilter from '../components/ThermalFilter.astro';
+import Work from '../components/Work.astro';
+import { person } from '../data/resume';
+---
+
+<Base title={`${person.name}, ${person.role.toLowerCase()}`} description={person.summary}>
+  <ThermalFilter />
+  <Header />
+  <main id="main">
+    <Hero />
+    <Work />
+    <Skills />
+    <Experience />
+    <Contact />
+  </main>
+  <Scale />
+</Base>

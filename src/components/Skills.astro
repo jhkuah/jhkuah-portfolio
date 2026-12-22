@@ -1,0 +1,221 @@
+---
+import { skillGroups, usesOfSkill } from '../data/resume';
+
+const skills = skillGroups.flatMap((group) => group.skills.map((skill) => ({ ...skill, group: group.name })));
+const first = skills[0].id;
+---
+
+<section class="section" id="skills" aria-labelledby="skills-title" data-skills>
+  <h2 class="section-title" id="skills-title">Skills</h2>
+
+  <div class="table">
+    {
+      skillGroups.map((group, index) => (
+        <div class="group" style={`--place:${index + 1}`}>
+          <h3>{group.name}</h3>
+          <ul>
+            {group.skills.map((skill) => (
+              <li>
+                <button
+                  type="button"
+                  class="cell"
+                  data-skill={skill.id}
+                  aria-pressed={skill.id === first ? 'true' : 'false'}
+                  aria-controls="skill-detail"
+                >
+                  <span class="symbol" aria-hidden="true">
+                    {skill.symbol}
+                  </span>
+                  <span class="label">{skill.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+
+    <div class="detail" id="skill-detail" aria-live="polite">
+      {
+        skills.map((skill) => {
+          const uses = usesOfSkill(skill.id);
+          return (
+            <div data-detail={skill.id} hidden={skill.id !== first}>
+              <p class="detail-name">{skill.name}</p>
+              {skill.note && <p>{skill.note}</p>}
+              {uses.length > 0 ? (
+                <Fragment>
+                  <p>Used in</p>
+                  <ul>
+                    {uses.map((use) => (
+                      <li>
+                        <a href={use.href}>{use.label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </Fragment>
+              ) : (
+                <p>Listed under {skill.group.toLowerCase().replace('ai ', 'AI ')} on my resume.</p>
+              )}
+            </div>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startSkills } from '../scripts/skills';
+  startSkills();
+</script>
+
+<style>
+  .table {
+    display: grid;
+    gap: 32px;
+  }
+
+  .group h3 {
+    margin-bottom: 10px;
+    font-family: var(--font-text);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .group ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 6px;
+  }
+
+  .cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    min-height: 92px;
+    padding: 10px 12px;
+    border: 2px solid var(--line);
+    border-radius: 3px;
+    background: var(--dusk);
+    text-align: left;
+  }
+
+  .symbol {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 800;
+    font-stretch: 80%;
+    line-height: 1;
+    transition: font-stretch 0.25s ease-out;
+  }
+
+  .label {
+    font-size: 0.9rem;
+    line-height: 1.2;
+  }
+
+  .cell[aria-pressed='true'],
+  .cell[data-preview] {
+    border-color: var(--glow);
+    background: var(--glow);
+    color: var(--cold);
+  }
+
+  .cell[aria-pressed='true'] .symbol,
+  .cell[data-preview] .symbol {
+    font-stretch: 140%;
+  }
+
+  [data-previewing] .cell[aria-pressed='true']:not([data-preview]) {
+    background: var(--dusk);
+    color: var(--text);
+  }
+
+  .cell:focus-visible {
+    outline-color: var(--white-hot);
+  }
+
+  .detail {
+    position: sticky;
+    bottom: 0;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 12px var(--gutter) 14px;
+    font-size: 0.95rem;
+    border-top: 2px solid var(--glow);
+    background: var(--cold);
+  }
+
+  .detail-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4.5vw, 4rem);
+    font-weight: 800;
+    font-stretch: 80%;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .detail ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+  }
+
+  .detail li {
+    color: var(--glow);
+    font-weight: 600;
+  }
+
+  @media (min-width: 900px) {
+    /* Columns stand on a shared base line, which leaves a gap in the middle for the detail,
+       the same way a printed periodic table uses that space for its key. */
+    .table {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: end;
+      gap: 10px;
+    }
+
+    .group {
+      grid-row: 1;
+      grid-column: var(--place);
+    }
+
+    .group ul {
+      grid-template-columns: 1fr;
+    }
+
+    .cell {
+      min-height: 100px;
+    }
+
+    .detail {
+      position: static;
+      grid-row: 1;
+      grid-column: 2 / 5;
+      align-self: start;
+      margin: 0;
+      padding: 28px 24px 0 38px;
+      border: 0;
+      background: none;
+      font-size: 1.15rem;
+    }
+
+    .detail ul {
+      display: grid;
+      justify-items: start;
+    }
+
+    .detail-name {
+      margin-bottom: 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .symbol {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,184 @@
+:root {
+  /* Thermal palette, cold to hot. Keep in step with src/lib/palette.ts. */
+  --cold: #130d3d;
+  --dusk: #2b1a6b;
+  --plum: #7b1f8f;
+  --ember: #c8325f;
+  --flame: #f0713a;
+  --glow: #fbbd3b;
+  --white-hot: #fff4d6;
+
+  --line: #4a3a94;
+  --text: var(--white-hot);
+  --text-quiet: #c4b9ea;
+  --background: var(--cold);
+  --focus: var(--glow);
+
+  --gutter: clamp(20px, 5vw, 80px);
+  --header: 68px;
+  --column: 1440px;
+  /* Side padding for full-width blocks: the gutter, or more on very wide screens. */
+  --edge: max(var(--gutter), calc((100% - var(--column)) / 2));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: 112.5%;
+  line-height: 1.55;
+  scroll-padding-top: calc(var(--header) + 24px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+}
+
+/* Component styles that set `display` would otherwise undo the attribute. */
+[hidden] {
+  display: none !important;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 3px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.section {
+  padding: clamp(80px, 11vw, 160px) var(--edge) 0;
+  scroll-margin-top: calc(clamp(80px, 11vw, 160px) * -0.7);
+}
+
+.section-title {
+  margin-bottom: clamp(32px, 5vw, 72px);
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-weight: 800;
+  font-stretch: 70%;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.65em 1.2em;
+  border: 2px solid var(--text);
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.button:hover {
+  background: var(--text);
+  color: var(--background);
+}
+
+.button.hot {
+  border-color: var(--glow);
+  background: var(--glow);
+  color: var(--cold);
+}
+
+.button.hot:hover {
+  border-color: var(--white-hot);
+  background: var(--white-hot);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A picture with a thermal copy on top, seen through a circle that follows the pointer. */
+.lens {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.lens img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lens .lens-heat {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  filter: url('#thermal');
+  clip-path: circle(var(--lens-r, 0px) at var(--lens-x, 50%) var(--lens-y, 50%));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @view-transition {
+    navigation: auto;
+  }
+}

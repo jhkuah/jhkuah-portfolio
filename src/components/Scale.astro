@@ -1,0 +1,47 @@
+{/* The palette bar found on the side of a thermal image. Here the marker shows how far down the page you are. */}
+<div class="scale" data-scale aria-hidden="true"><span data-marker></span></div>
+
+<script>
+  import { startScale } from '../scripts/scale';
+  startScale();
+</script>
+
+<style>
+  .scale {
+    display: none;
+  }
+
+  @media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
+    .scale {
+      position: fixed;
+      top: 50%;
+      right: calc(var(--gutter) / 2 - 8px);
+      z-index: 5;
+      display: block;
+      width: 10px;
+      height: 38vh;
+      border: 1px solid var(--white-hot);
+      background: linear-gradient(
+        var(--cold),
+        var(--dusk),
+        var(--plum),
+        var(--ember),
+        var(--flame),
+        var(--glow),
+        var(--white-hot)
+      );
+      box-shadow: 0 0 0 1px var(--cold);
+      transform: translateY(-50%);
+    }
+  }
+
+  [data-marker] {
+    position: absolute;
+    top: 0;
+    right: 13px;
+    border: 7px solid transparent;
+    border-right: 0;
+    border-left: 10px solid var(--flame);
+    transform: translateY(-50%);
+  }
+</style>

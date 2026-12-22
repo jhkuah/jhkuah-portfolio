@@ -1,0 +1,57 @@
+---
+/**
+ * Shows src/assets/portrait.jpg (or .jpeg, .png, .webp) when that file exists.
+ * Until then it shows a drawn thermal silhouette.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { person } from '../data/resume';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/portrait.{jpg,jpeg,png,webp}', {
+  eager: true,
+});
+const photo = Object.values(files)[0]?.default;
+const figure =
+  'M200 118c-39 0-62 30-62 70 0 32 13 56 32 70v22c-12 22-86 24-108 74-8 18-10 60-10 96h296c0-36-2-78-10-96-22-50-96-52-108-74v-22c19-14 32-38 32-70 0-40-23-70-62-70z';
+const bands = [
+  { width: 130, color: 'var(--dusk)' },
+  { width: 88, color: 'var(--plum)' },
+  { width: 52, color: 'var(--ember)' },
+  { width: 22, color: 'var(--flame)' },
+];
+---
+
+<div class="portrait">
+  {
+    photo ? (
+      <span class="lens" data-lens>
+        <Image src={photo} alt={`Portrait of ${person.name}`} widths={[320, 480, 800]} sizes="400px" />
+        <Image class="lens-heat" src={photo} alt="" widths={[320, 480, 800]} sizes="400px" />
+      </span>
+    ) : (
+      <svg viewBox="0 0 400 450" aria-hidden="true">
+        <rect width="400" height="450" fill="var(--cold)" />
+        {bands.map((band) => (
+          <path d={figure} fill={band.color} stroke={band.color} stroke-width={band.width} stroke-linejoin="round" />
+        ))}
+        <path d={figure} fill="var(--glow)" />
+        <ellipse cx="200" cy="186" rx="34" ry="42" fill="var(--white-hot)" />
+        <path d="M168 330q32 26 64 0l22 120H146z" fill="var(--white-hot)" />
+      </svg>
+    )
+  }
+</div>
+
+<style>
+  .portrait {
+    width: 100%;
+    max-width: 400px;
+    aspect-ratio: 8 / 9;
+    overflow: hidden;
+  }
+
+  .portrait > * {
+    width: 100%;
+    height: 100%;
+  }
+</style>

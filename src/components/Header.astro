@@ -1,0 +1,84 @@
+---
+import { person } from '../data/resume';
+---
+
+<a class="skip" href="#main">Skip to content</a>
+<header class="header">
+  <a class="home" href="#top">{person.shortName}</a>
+  <nav aria-label="Main">
+    <a href="#work">Work</a>
+    <a href="#skills">Skills</a>
+    <a href="#experience">Experience</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="button resume" href="/resume">Resume</a>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    height: var(--header);
+    padding-inline: var(--edge);
+    background: var(--cold);
+  }
+
+  .home {
+    margin-right: auto;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-stretch: 75%;
+  }
+
+  .home,
+  nav a {
+    padding-block: 10px;
+    text-decoration: none;
+  }
+
+  .home:hover,
+  nav a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+  }
+
+  nav {
+    display: flex;
+    gap: 28px;
+  }
+
+  .resume {
+    padding: 0.45em 1em;
+  }
+
+  .skip {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 20;
+    padding: 12px 20px;
+    background: var(--glow);
+    color: var(--cold);
+    font-weight: 600;
+    transform: translateY(-200%);
+  }
+
+  .skip:focus {
+    transform: none;
+  }
+
+  @media (max-width: 760px) {
+    nav a:not(:last-child) {
+      display: none;
+    }
+
+    .header {
+      gap: 20px;
+    }
+  }
+</style>

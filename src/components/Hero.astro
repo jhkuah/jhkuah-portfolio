@@ -1,0 +1,145 @@
+---
+import { person } from '../data/resume';
+
+---
+
+<section class="hero" id="top" data-hero>
+  <canvas data-heat aria-hidden="true"></canvas>
+  <h1 class="name">
+    <span class="sr-only">{person.name}</span>
+    <span class="visual" data-name aria-hidden="true">
+      <span class="word family" data-word>
+        {[...'Kuah'].map((letter) => <span class="letter">{letter}</span>)}
+      </span>
+      <span class="space between"></span>
+      <span class="word" data-word>
+        {[...'Jian'].map((letter) => <span class="letter">{letter}</span>)}
+        <span class="space"></span>
+        {[...'Ho'].map((letter) => <span class="letter">{letter}</span>)}
+      </span>
+    </span>
+  </h1>
+  <div class="intro">
+    <div class="who">
+      <p class="role">{person.role} {person.currentWork}</p>
+      <p class="tagline">{person.tagline}</p>
+    </div>
+    <div class="actions">
+      <a class="button hot" href="/resume">View resume</a>
+      <a class="button" href={`mailto:${person.email}`}>Email me</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startHero } from '../scripts/hero';
+  startHero();
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: calc(100svh - var(--header));
+    padding: 120px var(--gutter) clamp(32px, 5vw, 64px);
+    padding-inline: var(--edge);
+    overflow: hidden;
+    background: radial-gradient(60% 45% at 45% 60%, var(--dusk), var(--cold));
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .name,
+  .intro {
+    position: relative;
+  }
+
+  .name {
+    container-type: inline-size;
+    contain: layout;
+    margin: 0 0 clamp(28px, 4vw, 56px);
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 0.82;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* At this size the line fills the page with the font at about 70% width.
+     The script then moves width between letters without changing the total. */
+  .visual {
+    display: flex;
+    font-size: calc(20cqi * var(--fit, 1));
+    font-stretch: 70%;
+  }
+
+  .word {
+    display: flex;
+  }
+
+  .letter,
+  .space {
+    flex: none;
+  }
+
+  .space {
+    width: 0.18em;
+  }
+
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 28px 48px;
+  }
+
+  .who {
+    flex: 1 1 300px;
+    text-wrap: balance;
+  }
+
+  .role {
+    margin-bottom: 4px;
+    font-size: clamp(1.3rem, 2vw, 1.6rem);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .tagline {
+    text-wrap: inherit;
+    font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @media (max-width: 760px), (orientation: portrait) {
+    .hero {
+      padding-top: 48px;
+    }
+
+    .between {
+      display: none;
+    }
+
+    .visual {
+      flex-direction: column;
+      font-size: calc(34cqi * var(--fit, 1));
+    }
+
+    .family {
+      font-stretch: 106%;
+    }
+  }
+</style>
