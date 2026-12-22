@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { findPhoneNumbers } from '../../scripts/check-phone.mjs';
 import * as resume from './resume';
 
 const skills = resume.skillGroups.flatMap((group) => group.skills);
@@ -32,6 +33,25 @@ describe('resume data', () => {
     expect(stages).toEqual([...stages].sort((a, b) => a - b));
   });
 
+  it('lists jobs for /resume from newest to oldest, without education', () => {
+    expect(resume.jobsForResume().map((role) => role.id)).toEqual([
+      'exchange',
+      'freelance',
+      'bixtech',
+      'top-glove',
+    ]);
+  });
+
+  it('puts the leading job first among jobs held at the same time', () => {
+    const [job] = resume.experience.filter((role) => role.points.length > 0);
+    const roles = [
+      { ...job, id: 'main', stage: 9, leads: true },
+      { ...job, id: 'side', stage: 9, leads: false },
+      { ...job, id: 'next', stage: 10, leads: false },
+    ];
+    expect(resume.jobsForResume(roles).map((role) => role.id)).toEqual(['next', 'main', 'side']);
+  });
+
   it('never publishes a phone number', () => {
     const text = JSON.stringify([
       resume.person,
@@ -39,7 +59,6 @@ describe('resume data', () => {
       resume.skillGroups,
       resume.experience,
     ]);
-    // Malaysian mobile numbers: 01x followed by 7 or 8 digits, with or without separators.
-    expect(text).not.toMatch(/(\+?6)?0?1\d[\s-]?\d{3,4}[\s-]?\d{4}/);
+    expect(findPhoneNumbers(text)).toEqual([]);
   });
 });

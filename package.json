@@ -10,8 +10,9 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "deploy": "npm run build && wrangler deploy",
-    "test": "vitest run"
+    "deploy": "npm test && npm run build && node scripts/check-phone.mjs dist && wrangler deploy",
+    "test": "vitest run",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/anybody": "^5.3.1",
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.66.1",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
     "wrangler": "^4.176.2"

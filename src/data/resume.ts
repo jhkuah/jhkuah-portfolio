@@ -133,11 +133,15 @@ export interface Role {
   dates: string;
   /** Short version for the home page. */
   brief: string;
+  /** Replaces `brief` in the education list on /resume. */
+  resumeBrief?: string;
   /** Full bullet points for /resume. Roles without them are listed as education there. */
   points: string[];
   skills: string[];
   /** Roles that share a stage ran at the same time and sit side by side. */
   stage: number;
+  /** The main job of its stage. It comes first on /resume. */
+  leads?: boolean;
 }
 
 /** Oldest first. */
@@ -172,6 +176,7 @@ export const experience: Role[] = [
     place: 'K-Youth Development Programme, TalentLabs and Khazanah Nasional',
     dates: 'Aug 2023 – Nov 2023',
     brief: 'Moved into frontend development, with a focus on React.',
+    resumeBrief: 'Focused on React.',
     points: [],
     skills: [],
     stage: 3,
@@ -205,6 +210,7 @@ export const experience: Role[] = [
     ],
     skills: ['vue', 'typescript', 'tailwind', 'astro'],
     stage: 4,
+    leads: true,
   },
   {
     id: 'freelance',
@@ -220,6 +226,14 @@ export const experience: Role[] = [
     stage: 4,
   },
 ];
+
+/** Jobs for /resume, newest first. Of jobs held at the same time, the leading one comes first. */
+export function jobsForResume(roles: Role[] = experience): Role[] {
+  return roles
+    .filter((role) => role.points.length > 0)
+    .reverse()
+    .sort((a, b) => b.stage - a.stage || Number(b.leads ?? false) - Number(a.leads ?? false));
+}
 
 /** Where a skill was used, for the detail panel in the skills table. */
 export interface SkillUse {

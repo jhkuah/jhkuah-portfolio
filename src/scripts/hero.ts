@@ -1,5 +1,5 @@
 import { gsap } from 'gsap';
-import { HeatField } from '../lib/heat';
+import { HeatField, type HeatSource } from '../lib/heat';
 import { advance, solveWidths, type Glyph } from '../lib/letters';
 import { createHeatRenderer } from './heat-renderer';
 
@@ -11,6 +11,8 @@ const SWEEP_SECONDS = 1.5;
 const SETTLED = 0.0006;
 /** Unprompted motion must end within five seconds of loading, sweep included (WCAG 2.2.2). */
 const LONGEST_SETTLE_MS = 3000;
+/** A longer gap between frames means the page was hidden, not that a frame was slow. */
+const LONGEST_FRAME_MS = 250;
 
 interface Line {
   letters: HTMLElement[];
@@ -32,6 +34,7 @@ export function startHero(): void {
   const renderer = createHeatRenderer(canvas);
 
   let field = new HeatField(2, 2);
+  let burners: HeatSource[] = [];
   let lines: Line[] = [];
   let size = { width: 1, height: 1 };
 
@@ -70,11 +73,12 @@ export function startHero(): void {
     });
 
     const middle = lines.reduce((total, line) => total + line.centre, 0) / lines.length / box.height;
-    field.sources = [
+    burners = [
       { u: 0.13, v: middle + 0.06, radius: 9.1, amount: 0.05 },
       { u: 0.5, v: middle + 0.12, radius: 13.3, amount: 0.036 },
       { u: 0.87, v: middle + 0.02, radius: 7.7, amount: 0.06 },
     ];
+    field.sources = burners;
 
     const nameBox = name!.getBoundingClientRect();
     renderer?.resize(size.width, size.height, [
@@ -122,26 +126,30 @@ export function startHero(): void {
     let last = 0;
     let owed = 0;
     let visible = true;
-    let lastHeated = 0;
+    /** Animation shown since heat was last added. Time off screen does not count. */
+    let cooled = 0;
     let pointer: { u: number; v: number } | null = null;
     const sweep = { u: -0.05, active: false };
 
     const tick = (now: number) => {
-      owed = Math.min(owed + (last ? now - last : STEP_MS), STEP_MS * 4);
+      const elapsed = Math.min(last ? now - last : STEP_MS, LONGEST_FRAME_MS);
+      owed = Math.min(owed + elapsed, STEP_MS * 4);
       last = now;
+      // A source rather than one-off heat, so that `change` is nothing once a resting pointer has
+      // no more to add.
+      field.sources = pointer ? [...burners, { ...pointer, radius: 8.4, amount: 0.12 }] : burners;
       let change = 1;
       while (owed >= STEP_MS) {
         owed -= STEP_MS;
         if (sweep.active) {
           for (const line of lines) field.warm(sweep.u, line.centre / size.height, 9.1, 0.16);
         }
-        if (pointer) field.warm(pointer.u, pointer.v, 8.4, 0.12);
         change = field.step();
       }
       draw();
-      if (pointer || sweep.active) lastHeated = now;
-      const settling = change > SETTLED && now - lastHeated < LONGEST_SETTLE_MS;
-      if (visible && (pointer || sweep.active || settling)) frame = requestAnimationFrame(tick);
+      cooled = pointer || sweep.active ? 0 : cooled + elapsed;
+      const settling = change > SETTLED && cooled < LONGEST_SETTLE_MS;
+      if (visible && (sweep.active || settling)) frame = requestAnimationFrame(tick);
       else stop();
     };
     const wake = () => {
@@ -164,11 +172,15 @@ export function startHero(): void {
     };
     const onLeave = () => {
       pointer = null;
+      // The loop may have stopped under a resting pointer, and now there is heat to lose.
+      wake();
     };
 
     const unwatchSize = watchSize(hero, () => {
       measure();
       draw();
+      // The burners have moved with the name, so the heat needs time to follow.
+      cooled = 0;
       wake();
     });
     const seen = new IntersectionObserver(([entry]) => {

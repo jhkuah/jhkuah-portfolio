@@ -1,12 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import { experience, person, skillGroups, work } from '../data/resume';
+import { experience, jobsForResume, person, skillGroups, work } from '../data/resume';
 
-const newestFirst = [...experience].reverse();
-// The two most recent roles overlap; the current full-time job comes first, as in the resume.
-const roles = newestFirst
-  .filter((role) => role.points.length > 0)
-  .sort((a, b) => b.stage - a.stage || Number(b.id === 'exchange') - Number(a.id === 'exchange'));
+const roles = jobsForResume();
 const education = experience.filter((role) => role.points.length === 0);
 
 const projects = work.filter((item) => item.personal);
@@ -107,7 +103,7 @@ const projects = work.filter((item) => item.personal);
               <p class="dates">{course.dates}</p>
             </div>
             <p class="place">{course.place}</p>
-            <p>{course.id === 'utp' ? course.brief : 'Focused on React.'}</p>
+            <p>{course.resumeBrief ?? course.brief}</p>
           </article>
         ))
       }

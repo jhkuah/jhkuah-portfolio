@@ -32,6 +32,8 @@ export function startLenses(): void {
         gsap.to(state, { ...at(event), duration: 0.25, ease: 'power2.out', onUpdate: apply });
       };
       const leave = () => {
+        // The circle may still be opening, and that would outlast the closing.
+        gsap.killTweensOf(state, 'r');
         gsap.to(state, { r: 0, duration: 0.3, ease: 'power2.in', onUpdate: apply });
       };
       lens.addEventListener('pointerenter', enter);
