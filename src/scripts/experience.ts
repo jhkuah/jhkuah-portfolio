@@ -6,8 +6,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 const PIPE = 8;
 const PORT = 11;
-/** Current roles keep going, so their pipes run on underneath the bands that follow. */
-const RUN_ON = 160;
+/** The clip starts this far above the pipes, so that it never cuts into the first port. */
+const CLIP_TOP = 20;
 
 export function startExperience(): void {
   const process = document.querySelector<HTMLElement>('[data-process]');
@@ -17,10 +17,10 @@ export function startExperience(): void {
   const front = svg?.querySelector<SVGRectElement>('[data-front]');
   if (!process || !svg || !cold || !hot || !front) return;
 
-  let height = 0;
+  /** How far down the oldest role sits, which is where the pipes end. */
+  let depth = 0;
   const draw = () => {
     const box = process.getBoundingClientRect();
-    height = box.height;
     const nodes = [...process.querySelectorAll<HTMLElement>('[data-port]')].map((port) => {
       const place = port.getBoundingClientRect();
       return {
@@ -29,7 +29,8 @@ export function startExperience(): void {
         stage: Number(port.dataset.stage),
       };
     });
-    const pipes = pipePaths(nodes, height + RUN_ON);
+    depth = nodes.at(-1)?.y ?? 0;
+    const pipes = pipePaths(nodes);
     const shapes = (stroke: string) =>
       pipes.map((d) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${PIPE}"/>`).join('') +
       nodes
@@ -40,7 +41,7 @@ export function startExperience(): void {
         .join('');
     cold.innerHTML = shapes('var(--line)');
     hot.innerHTML = shapes('url(#pipe-heat)');
-    svg.querySelector('#pipe-heat')?.setAttribute('y2', String(height));
+    svg.querySelector('#pipe-heat')?.setAttribute('y2', String(depth));
     process.toggleAttribute('data-ready', true);
   };
 
@@ -56,12 +57,12 @@ export function startExperience(): void {
       front,
       { attr: { height: 0 } },
       {
-        attr: { height: () => height + RUN_ON + 20 },
+        attr: { height: () => CLIP_TOP + depth + PORT + PIPE },
         ease: 'none',
         scrollTrigger: {
           trigger: process,
           start: 'top 70%',
-          end: 'bottom 60%',
+          end: () => `top+=${depth} 60%`,
           scrub: 0.4,
           invalidateOnRefresh: true,
         },

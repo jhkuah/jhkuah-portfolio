@@ -19,7 +19,7 @@ describe('resume data', () => {
   it('finds the work behind a skill', () => {
     expect(resume.workForSkill('astro')).toHaveLength(2);
     expect(resume.workForSkill('medusa').map((item) => item.id)).toEqual(['storefront']);
-    expect(resume.workForSkill('tailwind').map((item) => item.id)).toEqual(['cutilah', 'exchange']);
+    expect(resume.workForSkill('tailwind').map((item) => item.id)).toEqual(['exchange', 'cutilah']);
     expect(resume.workForSkill('pinia')).toEqual([]);
   });
 
@@ -31,6 +31,17 @@ describe('resume data', () => {
   it('lists roles from oldest to newest stage', () => {
     const stages = resume.experience.map((role) => role.stage);
     expect(stages).toEqual([...stages].sort((a, b) => a - b));
+  });
+
+  it('lists every role from newest to oldest for the home page', () => {
+    expect(resume.newestFirst().map((role) => role.id)).toEqual([
+      'exchange',
+      'freelance',
+      'bixtech',
+      'k-youth',
+      'top-glove',
+      'utp',
+    ]);
   });
 
   it('lists jobs for /resume from newest to oldest, without education', () => {

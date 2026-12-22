@@ -1,8 +1,9 @@
 ---
-import { experience } from '../data/resume';
+import { newestFirst } from '../data/resume';
 
-const stages = [...new Set(experience.map((role) => role.stage))].map((stage) =>
-  experience.filter((role) => role.stage === stage),
+const roles = newestFirst();
+const stages = [...new Set(roles.map((role) => role.stage))].map((stage) =>
+  roles.filter((role) => role.stage === stage),
 );
 ---
 
@@ -13,10 +14,10 @@ const stages = [...new Set(experience.map((role) => role.stage))].map((stage) =>
     <svg data-pipes aria-hidden="true">
       <defs>
         <linearGradient id="pipe-heat" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000">
-          <stop offset="0" stop-color="var(--plum)"></stop>
-          <stop offset="0.4" stop-color="var(--ember)"></stop>
-          <stop offset="0.7" stop-color="var(--flame)"></stop>
-          <stop offset="1" stop-color="var(--glow)"></stop>
+          <stop offset="0" stop-color="var(--glow)"></stop>
+          <stop offset="0.3" stop-color="var(--flame)"></stop>
+          <stop offset="0.6" stop-color="var(--ember)"></stop>
+          <stop offset="1" stop-color="var(--plum)"></stop>
         </linearGradient>
         <clipPath id="pipe-front"><rect data-front x="-20" y="-20" width="110%" height="0"></rect></clipPath>
       </defs>

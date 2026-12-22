@@ -11,8 +11,6 @@ function shot(name: string): ImageMetadata {
   return file.default;
 }
 
-const pictured = work.filter((item) => item.links.length > 0);
-const described = work.filter((item) => item.links.length === 0);
 const sizes = '(max-width: 760px) 100vw, 58vw';
 ---
 
@@ -20,55 +18,42 @@ const sizes = '(max-width: 760px) 100vw, 58vw';
   <h2 class="section-title" id="work-title">Work</h2>
 
   {
-    pictured.map((item) => (
-      <article class="project" id={item.id}>
-        <div class="shots">
-          {item.links.map((link) => (
-            <a class="shot" href={link.href}>
-              <Image src={shot(link.shot)} alt="" widths={[480, 820, 1240, 1440]} sizes={sizes} />
-              <span class="visit">{link.label}</span>
-            </a>
-          ))}
-        </div>
+    work.map((item) => (
+      <article class:list={['project', item.links.length > 0 && 'pictured']} id={item.id}>
+        {item.links.length > 0 && (
+          <div class="shots">
+            {item.links.map((link) => (
+              <a class="shot" href={link.href}>
+                <Image src={shot(link.shot)} alt="" widths={[480, 820, 1240, 1440]} sizes={sizes} />
+                <span class="visit">{link.label}</span>
+              </a>
+            ))}
+          </div>
+        )}
         <div class="about">
           <p class="status">{item.status}</p>
           <h3>{item.name}</h3>
           <p class="summary">{item.summary}</p>
-          {item.points.map((point) => (
-            <p class="point">{point}</p>
-          ))}
         </div>
+        <ul>
+          {item.points.map((point) => (
+            <li>{point}</li>
+          ))}
+        </ul>
       </article>
     ))
   }
-
-  <div class="described">
-    {
-      described.map((item) => (
-        <article id={item.id}>
-          <p class="status">{item.status}</p>
-          <h3>{item.name}</h3>
-          <p class="summary">{item.summary}</p>
-          <ul>
-            {item.points.map((point) => (
-              <li>{point}</li>
-            ))}
-          </ul>
-        </article>
-      ))
-    }
-  </div>
 </section>
 
 <style>
-  .project + .project,
-  .described {
+  .project + .project {
     margin-top: clamp(72px, 9vw, 136px);
   }
 
   .shots {
     display: grid;
     gap: 24px;
+    margin-bottom: 16px;
   }
 
   .shot {
@@ -109,29 +94,15 @@ const sizes = '(max-width: 760px) 100vw, 58vw';
     font-size: 1.15rem;
   }
 
-  .point,
-  li {
-    max-width: 52ch;
-    color: var(--text-quiet);
-  }
-
-  .point {
-    margin-top: 6px;
-  }
-
-  .about {
-    margin-top: 16px;
-  }
-
-  .described {
-    display: grid;
-    gap: 56px;
-  }
-
-  .described ul {
+  ul {
     display: grid;
     gap: 8px;
     margin-top: 16px;
+  }
+
+  li {
+    max-width: 52ch;
+    color: var(--text-quiet);
   }
 
   .status {
@@ -145,24 +116,26 @@ const sizes = '(max-width: 760px) 100vw, 58vw';
   }
 
   @media (min-width: 761px) {
-    .described {
-      grid-template-columns: 1fr 1fr;
-    }
-
     .project {
       display: grid;
-      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
-      gap: 48px;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 48px;
       align-items: end;
     }
 
-    .about {
-      margin-top: 0;
-      padding-bottom: 52px;
+    /* The picture takes the wide column, with the text beside its lower edge. */
+    .pictured {
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+      grid-template-rows: 1fr auto;
     }
 
-    .described {
-      gap: 72px;
+    .shots {
+      grid-row: 1 / 3;
+      margin-bottom: 0;
+    }
+
+    .pictured ul {
+      padding-bottom: 52px;
     }
   }
 </style>

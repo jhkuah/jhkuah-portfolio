@@ -153,6 +153,30 @@ test.describe('hero heat', () => {
   });
 });
 
+for (const width of [1280, 390]) {
+  test(`the current job comes first in Work and Experience at ${width}px wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    /** Names in the order a visitor meets them: down the page, then left to right. */
+    const inOrder = (section: string) =>
+      page.locator(`${section} article`).evaluateAll((articles) =>
+        articles
+          .map((article) => ({ id: article.id, box: article.getBoundingClientRect() }))
+          .sort((a, b) => Math.round(a.box.top - b.box.top) || a.box.left - b.box.left)
+          .map(({ id }) => id),
+      );
+    expect(await inOrder('#work')).toEqual(['exchange', 'cutilah', 'storefront']);
+    expect(await inOrder('#experience')).toEqual([
+      'role-exchange',
+      'role-freelance',
+      'role-bixtech',
+      'role-k-youth',
+      'role-top-glove',
+      'role-utp',
+    ]);
+  });
+}
+
 test('skills can be picked and followed by keyboard', async ({ page }) => {
   await page.goto('/');
   const cell = (name: string) => page.locator('#skills').getByRole('button', { name, exact: true });

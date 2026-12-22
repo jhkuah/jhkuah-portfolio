@@ -37,7 +37,21 @@ export interface Work {
   links: Link[];
 }
 
+/** In the order the home page shows them. */
 export const work: Work[] = [
+  {
+    id: 'exchange',
+    name: 'Regulated digital assets exchange',
+    status: 'Current job',
+    summary: 'The core web product, plus its marketing and landing pages.',
+    points: [
+      'Led the Vue 2 to Vue 3 migration.',
+      'Integrated a feature flag system for controlled rollouts.',
+      'Took ownership of the main web product revamp, from planning through implementation.',
+    ],
+    skills: ['vue', 'typescript', 'tailwind', 'astro'],
+    links: [],
+  },
   {
     id: 'cutilah',
     name: 'Cutilah',
@@ -51,19 +65,6 @@ export const work: Work[] = [
     ],
     skills: ['tailwind'],
     links: [{ label: 'Visit Cutilah', href: 'https://cutilah.pages.dev', shot: 'cutilah' }],
-  },
-  {
-    id: 'exchange',
-    name: 'Regulated digital assets exchange',
-    status: 'Current job',
-    summary: 'The core web product, plus its marketing and landing pages.',
-    points: [
-      'Led the Vue 2 to Vue 3 migration.',
-      'Integrated a feature flag system for controlled rollouts.',
-      'Took ownership of the main web product revamp, from planning through implementation.',
-    ],
-    skills: ['vue', 'typescript', 'tailwind', 'astro'],
-    links: [],
   },
   {
     id: 'storefront',
@@ -140,11 +141,11 @@ export interface Role {
   skills: string[];
   /** Roles that share a stage ran at the same time and sit side by side. */
   stage: number;
-  /** The main job of its stage. It comes first on /resume. */
+  /** The main job of its stage. It comes first of those held at the same time. */
   leads?: boolean;
 }
 
-/** Oldest first. */
+/** Oldest first. Both pages show them the other way round. */
 export const experience: Role[] = [
   {
     id: 'utp',
@@ -227,12 +228,16 @@ export const experience: Role[] = [
   },
 ];
 
-/** Jobs for /resume, newest first. Of jobs held at the same time, the leading one comes first. */
-export function jobsForResume(roles: Role[] = experience): Role[] {
-  return roles
-    .filter((role) => role.points.length > 0)
+/** Newest first. Of roles held at the same time, the leading one comes first. */
+export function newestFirst(roles: Role[] = experience): Role[] {
+  return [...roles]
     .reverse()
     .sort((a, b) => b.stage - a.stage || Number(b.leads ?? false) - Number(a.leads ?? false));
+}
+
+/** Jobs for /resume, which lists education separately. */
+export function jobsForResume(roles: Role[] = experience): Role[] {
+  return newestFirst(roles).filter((role) => role.points.length > 0);
 }
 
 /** Where a skill was used, for the detail panel in the skills table. */
