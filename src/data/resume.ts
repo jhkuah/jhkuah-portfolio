@@ -79,7 +79,6 @@ export const work: Work[] = [
 
 export interface Skill {
   id: string;
-  symbol: string;
   name: string;
   note?: string;
 }
@@ -93,36 +92,34 @@ export const skillGroups: SkillGroup[] = [
   {
     name: 'Frontend',
     skills: [
-      { id: 'vue', symbol: 'Vu', name: 'Vue 3' },
-      { id: 'pinia', symbol: 'Pi', name: 'Pinia' },
-      { id: 'astro', symbol: 'As', name: 'Astro' },
-      { id: 'typescript', symbol: 'Ts', name: 'TypeScript' },
-      { id: 'tailwind', symbol: 'Tw', name: 'Tailwind CSS' },
+      { id: 'vue', name: 'Vue 3' },
+      { id: 'pinia', name: 'Pinia' },
+      { id: 'astro', name: 'Astro' },
+      { id: 'typescript', name: 'TypeScript' },
+      { id: 'tailwind', name: 'Tailwind CSS' },
     ],
   },
   {
     name: 'Build and tooling',
     skills: [
-      { id: 'vite', symbol: 'Vi', name: 'Vite' },
-      { id: 'cicd', symbol: 'Ci', name: 'CI/CD', note: 'CI/CD and automation' },
+      { id: 'vite', name: 'Vite' },
+      { id: 'cicd', name: 'CI/CD', note: 'CI/CD and automation' },
     ],
   },
   {
     name: 'AI tools',
-    skills: [
-      { id: 'claude-code', symbol: 'Cc', name: 'Claude Code', note: 'AI-assisted development' },
-    ],
+    skills: [{ id: 'claude-code', name: 'Claude Code', note: 'AI-assisted development' }],
   },
   {
     name: 'Testing',
-    skills: [{ id: 'vitest', symbol: 'Vt', name: 'Vitest' }],
+    skills: [{ id: 'vitest', name: 'Vitest' }],
   },
   {
     name: 'Backend and CMS',
     skills: [
-      { id: 'strapi', symbol: 'St', name: 'Strapi' },
-      { id: 'medusa', symbol: 'Md', name: 'MedusaJS' },
-      { id: 'laravel', symbol: 'La', name: 'Laravel' },
+      { id: 'strapi', name: 'Strapi' },
+      { id: 'medusa', name: 'MedusaJS' },
+      { id: 'laravel', name: 'Laravel' },
     ],
   },
 ];
@@ -240,7 +237,13 @@ export function jobsForResume(roles: Role[] = experience): Role[] {
   return newestFirst(roles).filter((role) => role.points.length > 0);
 }
 
-/** Where a skill was used, for the detail panel in the skills table. */
+/** A skill with its note, unless the note already says the name. */
+export function skillLabel({ name, note }: Skill): string {
+  if (!note) return name;
+  return note.startsWith(name) ? note : `${name} (${note})`;
+}
+
+/** Where a skill was used, for the skills list on the home page. */
 export interface SkillUse {
   label: string;
   href: string;

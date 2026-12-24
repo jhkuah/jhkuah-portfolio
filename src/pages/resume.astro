@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { experience, jobsForResume, person, skillGroups, work } from '../data/resume';
+import { experience, jobsForResume, person, skillGroups, skillLabel, work } from '../data/resume';
 
 const roles = jobsForResume();
 const education = experience.filter((role) => role.points.length === 0);
@@ -38,12 +38,7 @@ const projects = work.filter((item) => item.personal);
             <div>
               <dt>{group.name}</dt>
               <dd>
-                {group.skills
-                  .map((skill) => {
-                    if (!skill.note) return skill.name;
-                    return skill.note.startsWith(skill.name) ? skill.note : `${skill.name} (${skill.note})`;
-                  })
-                  .join(', ')}
+                {group.skills.map(skillLabel).join(', ')}
               </dd>
             </div>
           ))

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { skillGroups, skillLabel, usesOfSkill } from '../src/data/resume';
 
 declare global {
   interface Window {
@@ -177,21 +178,30 @@ for (const width of [1280, 390]) {
   });
 }
 
-test('skills can be picked and followed by keyboard', async ({ page }) => {
+test('every skill shows where it was used without any interaction', async ({ page }) => {
   await page.goto('/');
-  const cell = (name: string) => page.locator('#skills').getByRole('button', { name, exact: true });
-  const detail = page.locator('#skill-detail');
+  const rows = page.locator('#skills li');
+  const skills = skillGroups.flatMap((group) => group.skills);
+  await expect(rows).toHaveCount(skills.length);
+  for (const [i, skill] of skills.entries()) {
+    await expect(rows.nth(i)).toContainText(skillLabel(skill));
+    const links = await rows
+      .nth(i)
+      .getByRole('link')
+      .evaluateAll((all) => all.map((link) => ({ label: link.textContent, href: link.getAttribute('href') })));
+    expect(links).toEqual(usesOfSkill(skill.id));
+  }
+  await expect(rows.filter({ hasText: 'Astro' })).toHaveText(
+    /Used in Regulated digital assets exchange and E-commerce storefront$/,
+  );
+});
 
-  await cell('Pinia').focus();
+test('a skill leads to the work that used it, by keyboard', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#skills').getByRole('link', { name: 'Freelance Web Developer' }).focus();
   await page.keyboard.press('Tab');
-  await expect(cell('Astro')).toBeFocused();
-  await expect(detail.getByText('Astro', { exact: true })).toBeVisible();
+  await expect(page.locator('#skills li', { hasText: 'MedusaJS' }).getByRole('link')).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(cell('Astro')).toHaveAttribute('aria-pressed', 'true');
-
-  // Moving on past the last skill previews others, but must land on a link of the picked one.
-  await cell('Laravel').focus();
-  await expect(detail.getByText('Laravel', { exact: true })).toBeVisible();
-  await page.keyboard.press('Tab');
-  await expect(detail.getByRole('link', { name: 'Regulated digital assets exchange' })).toBeFocused();
+  await expect(page).toHaveURL(/#storefront$/);
+  await expect(page.locator('#storefront h3')).toBeInViewport();
 });

@@ -11,9 +11,15 @@ describe('resume data', () => {
     expect(used.filter((id) => !ids.has(id))).toEqual([]);
   });
 
-  it('gives every skill its own id and symbol', () => {
+  it('gives every skill its own id', () => {
     expect(ids.size).toBe(skills.length);
-    expect(new Set(skills.map((skill) => skill.symbol)).size).toBe(skills.length);
+  });
+
+  it('adds the note to a skill without saying its name twice', () => {
+    const label = (id: string) => resume.skillLabel(skills.find((skill) => skill.id === id)!);
+    expect(label('vue')).toBe('Vue 3');
+    expect(label('cicd')).toBe('CI/CD and automation');
+    expect(label('claude-code')).toBe('Claude Code (AI-assisted development)');
   });
 
   it('finds the work behind a skill', () => {

@@ -1,6 +1,7 @@
 # Portfolio site: design
 
-Status: approved and built on 2026-12-22.
+Status: approved and built on 2026-12-22. Revised on 2026-12-24: the periodic table and the wave
+bands above Contact were removed, because they competed with the thermal idea.
 
 ## Intent
 
@@ -47,8 +48,8 @@ One scrolling page, plus a plain resume page.
    (thermal expansion), using a variable-width typeface.
 2. **Work**: Cutilah (personal project), the e-commerce
    storefront (labelled in development), and the exchange product (no link or screenshot).
-3. **Skills**: a periodic table grouped as in the resume. Hovering, focusing or tapping a skill
-   lights up the work that used it, only where the resume states the link.
+3. **Skills**: a plain list grouped as in the resume. Each skill links to the work that used it,
+   only where the resume states the link.
 4. **Experience**: a process-flow line that fills with heat on scroll, from chemical
    engineering to today. All text is readable whether or not the line has filled.
 5. **Contact**: email, LinkedIn, GitHub.

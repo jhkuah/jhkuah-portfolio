@@ -2,18 +2,12 @@
 import { person } from '../data/resume';
 import Portrait from './Portrait.astro';
 
-/** Temperature bands that climb from the cold page to the white-hot end of the scale. */
-const bands = [
-  { color: 'var(--plum)', path: 'M0 96C240 20 420 150 720 92S1220 30 1440 84V600H0z' },
-  { color: 'var(--ember)', path: 'M0 176C300 236 460 96 760 168S1230 226 1440 150V600H0z' },
-  { color: 'var(--flame)', path: 'M0 262C220 196 520 300 800 246S1250 196 1440 268V600H0z' },
-  { color: 'var(--glow)', path: 'M0 336C280 392 500 290 740 338S1190 396 1440 326V600H0z' },
-  { color: 'var(--white-hot)', path: 'M0 412C260 360 520 448 780 404S1220 366 1440 420V600H0z' },
-];
 ---
 
-<svg class="bands" viewBox="0 0 1440 440" preserveAspectRatio="none" aria-hidden="true" data-bands>
-  {bands.map((band) => <path d={band.path} fill={band.color} />)}
+{/* A thin glowing edge where the cold page meets the white-hot end of the scale. */}
+<svg class="edge" viewBox="0 0 1440 145" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 36C280 92 500 -10 740 38S1190 96 1440 26V160H0z" fill="var(--glow)"></path>
+  <path d="M0 112C260 60 520 148 780 104S1220 66 1440 120V160H0z" fill="var(--white-hot)"></path>
 </svg>
 
 <section class="contact" id="contact" aria-labelledby="contact-title">
@@ -38,17 +32,14 @@ const bands = [
 </section>
 
 <script>
-  import { startContact } from '../scripts/contact';
-  startContact();
+  import { startCopy } from '../scripts/contact';
+  startCopy();
 </script>
 
 <style>
-  /* Above the pipes from the section before, so they run down into the heat. */
-  .bands {
-    position: relative;
-    z-index: 1;
+  .edge {
     width: 100%;
-    height: clamp(220px, 34vw, 480px);
+    height: clamp(36px, 4vw, 64px);
     margin-bottom: -1px;
     overflow: hidden;
   }
@@ -65,7 +56,7 @@ const bands = [
   .inner {
     display: grid;
     gap: 56px;
-    padding: 24px var(--edge) 72px;
+    padding: clamp(32px, 5vw, 72px) var(--edge) 72px;
   }
 
   h2 {
