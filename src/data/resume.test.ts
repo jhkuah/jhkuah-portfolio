@@ -25,7 +25,11 @@ describe('resume data', () => {
   it('finds the work behind a skill', () => {
     expect(resume.workForSkill('astro')).toHaveLength(2);
     expect(resume.workForSkill('medusa').map((item) => item.id)).toEqual(['storefront']);
-    expect(resume.workForSkill('tailwind').map((item) => item.id)).toEqual(['exchange', 'cutilah']);
+    expect(resume.workForSkill('tailwind').map((item) => item.id)).toEqual([
+      'exchange',
+      'last-rep-standing',
+      'cutilah',
+    ]);
     expect(resume.workForSkill('pinia')).toEqual([]);
   });
 

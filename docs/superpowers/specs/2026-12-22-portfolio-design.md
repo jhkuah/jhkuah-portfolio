@@ -43,11 +43,11 @@ design keeps the lab idea from 1 and drops its mixing, XP and discoveries.
 
 One scrolling page, plus a plain resume page.
 
-1. **Opening**: name, role, one-line summary, resume and email links over a live heat field
+1. **Opening**: name, headline, current job, one-line story, resume and email links over a live heat field
    that warms where the cursor or finger moves. Letters of the name widen as they heat up
    (thermal expansion), using a variable-width typeface.
-2. **Work**: Cutilah (personal project), the e-commerce
-   storefront (labelled in development), and the exchange product (no link or screenshot).
+2. **Work**: the exchange product (no link or screenshot), Last Rep Standing and Cutilah (personal
+   projects), and the e-commerce storefront (labelled in development).
 3. **Skills**: a plain list grouped as in the resume. Each skill links to the work that used it,
    only where the resume states the link.
 4. **Experience**: a process-flow line that fills with heat on scroll, from chemical

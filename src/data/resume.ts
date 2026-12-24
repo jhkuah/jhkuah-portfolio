@@ -6,6 +6,8 @@
 export const person = {
   name: 'Kuah Jian Ho',
   shortName: 'Jian Ho',
+  /** The big line under the name on the home page. */
+  headline: 'I build web products, from first spark to live site',
   role: 'Frontend software engineer',
   currentWork: 'at a regulated digital assets exchange',
   location: 'Puchong, Selangor',
@@ -51,6 +53,26 @@ export const work: Work[] = [
     ],
     skills: ['vue', 'typescript', 'tailwind', 'astro'],
     links: [],
+  },
+  {
+    id: 'last-rep-standing',
+    name: 'Last Rep Standing',
+    status: 'Personal project',
+    personal: true,
+    summary:
+      'A weekly boss fight powered by your real gym workouts. The boss is picked from how you train, and every set you log in the Hevy app hits him.',
+    points: [
+      'Built the whole thing with Nuxt, TypeScript, Tailwind CSS and Postgres: game rules, pixel art, Hevy sign-in and live workout sync.',
+      'Made for the Hevy Labs competition. The demo needs no account.',
+    ],
+    skills: ['vue', 'typescript', 'tailwind', 'vitest'],
+    links: [
+      {
+        label: 'Visit Last Rep Standing',
+        href: 'https://lastrepstanding.jhkuah.com',
+        shot: 'last-rep-standing',
+      },
+    ],
   },
   {
     id: 'cutilah',

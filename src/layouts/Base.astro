@@ -39,7 +39,7 @@ const structuredData = {
     {canonical && <link rel="canonical" href={canonical} />}
     {canonical && <meta property="og:url" content={canonical} />}
     {preview && <meta property="og:image" content={preview} />}
-    {preview && <meta property="og:image:alt" content={`${person.name}, ${person.role}`} />}
+    {preview && <meta property="og:image:alt" content={`${person.name}. ${person.headline}.`} />}
     {preview && <meta name="twitter:card" content="summary_large_image" />}
     <Font cssVariable="--font-display" preload />
     <Font cssVariable="--font-text" preload />

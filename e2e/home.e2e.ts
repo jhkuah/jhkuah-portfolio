@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { skillGroups, skillLabel, usesOfSkill } from '../src/data/resume';
+import { person, skillGroups, skillLabel, usesOfSkill } from '../src/data/resume';
 
 declare global {
   interface Window {
@@ -166,7 +166,7 @@ for (const width of [1280, 390]) {
           .sort((a, b) => Math.round(a.box.top - b.box.top) || a.box.left - b.box.left)
           .map(({ id }) => id),
       );
-    expect(await inOrder('#work')).toEqual(['exchange', 'cutilah', 'storefront']);
+    expect(await inOrder('#work')).toEqual(['exchange', 'last-rep-standing', 'cutilah', 'storefront']);
     expect(await inOrder('#experience')).toEqual([
       'role-exchange',
       'role-freelance',
@@ -175,6 +175,21 @@ for (const width of [1280, 390]) {
       'role-top-glove',
       'role-utp',
     ]);
+  });
+}
+
+for (const [device, viewport] of Object.entries({
+  desktop: { width: 1280, height: 720 },
+  phone: { width: 375, height: 667 },
+})) {
+  test(`name, headline, current job and contact show without scrolling on a ${device}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const hero = page.locator('[data-hero]');
+    await expect(hero.locator('[data-name]')).toBeInViewport({ ratio: 1 });
+    await expect(hero.getByText(person.headline)).toBeInViewport({ ratio: 1 });
+    await expect(hero.getByText(`${person.role} ${person.currentWork}`)).toBeInViewport({ ratio: 1 });
+    await expect(hero.getByRole('link', { name: 'Email me' })).toBeInViewport({ ratio: 1 });
   });
 }
 
@@ -193,6 +208,9 @@ test('every skill shows where it was used without any interaction', async ({ pag
   }
   await expect(rows.filter({ hasText: 'Astro' })).toHaveText(
     /Used in Regulated digital assets exchange and E-commerce storefront$/,
+  );
+  await expect(rows.filter({ hasText: 'Tailwind CSS' })).toHaveText(
+    /Used in Regulated digital assets exchange, Last Rep Standing and Cutilah$/,
   );
 });
 
