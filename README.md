@@ -35,6 +35,8 @@ npm run deploy
 
 This runs the unit tests, checks types, builds, looks for phone numbers in the finished pages, then publishes. Any failure stops it. If Cloudflare asks you to sign in, run `npx wrangler login` first.
 
+Do not add a long cache time for `/_astro/`. For a few seconds after publishing, new files can be missing in some places, and browsers would keep that error for as long as the cache time says.
+
 The site lives at https://jhkuah.com. To move it, change `routes` in `wrangler.jsonc` and `site` in `astro.config.mjs`, which link previews and canonical links use.
 
 ## How it works
